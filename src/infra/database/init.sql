@@ -1,0 +1,13 @@
+DROP DATABASE IF EXISTS mastering_pagination;
+CREATE DATABASE mastering_pagination;
+
+\c mastering_pagination
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+CREATE TABLE IF NOT EXISTS posts (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  title VARCHAR(255),
+  content TEXT,
+  published_at TIMESTAMP DEFAULT NOW()
+);
