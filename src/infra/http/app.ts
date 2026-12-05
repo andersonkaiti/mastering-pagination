@@ -1,10 +1,18 @@
-import { db } from '@infra/database/index.ts'
 import Fastify from 'fastify'
+import {
+  serializerCompiler,
+  validatorCompiler,
+} from 'fastify-type-provider-zod'
+import { errorHandler } from './error-handler.ts'
+import { createPostRoute } from './routes/create-post.ts'
+import { getPostsRoute } from './routes/get-posts.ts'
 
 export const app = Fastify()
 
-app.get('/', async (_request, reply) => {
-  const { rows: posts } = await db.query('SELECT * FROM posts')
+app.setSerializerCompiler(serializerCompiler)
+app.setValidatorCompiler(validatorCompiler)
 
-  reply.send({ posts })
-})
+app.register(getPostsRoute)
+app.register(createPostRoute)
+
+app.setErrorHandler(errorHandler)
