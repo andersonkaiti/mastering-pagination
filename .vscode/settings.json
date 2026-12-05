@@ -5,5 +5,8 @@
     "source.biome": "always",
     "source.fixAll.biome": "always",
     "source.organizeImports.biome": "always"
+  },
+  "[sql]": {
+    "editor.defaultFormatter": "EditorConfig.EditorConfig"
   }
 }
