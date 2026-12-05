@@ -1,5 +1,8 @@
+import fastifySwagger from '@fastify/swagger'
+import fastifyApiReference from '@scalar/fastify-api-reference'
 import Fastify from 'fastify'
 import {
+  jsonSchemaTransform,
   serializerCompiler,
   validatorCompiler,
 } from 'fastify-type-provider-zod'
@@ -11,6 +14,23 @@ export const app = Fastify()
 
 app.setSerializerCompiler(serializerCompiler)
 app.setValidatorCompiler(validatorCompiler)
+
+app.register(fastifySwagger, {
+  openapi: {
+    info: {
+      title: 'Mastering pagination',
+      version: '1.0.0',
+    },
+  },
+  transform: jsonSchemaTransform,
+})
+
+app.register(fastifyApiReference, {
+  routePrefix: '/docs',
+  configuration: {
+    theme: 'kepler',
+  },
+})
 
 app.register(getPostsRoute)
 app.register(createPostRoute)
