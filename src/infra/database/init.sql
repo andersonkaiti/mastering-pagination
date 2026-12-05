@@ -9,5 +9,5 @@ CREATE TABLE IF NOT EXISTS posts (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   title VARCHAR(255),
   content TEXT,
-  published_at TIMESTAMP DEFAULT NOW()
+  published_at TIMESTAMPTZ DEFAULT NOW()
 );
