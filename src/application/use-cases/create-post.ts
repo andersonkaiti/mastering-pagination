@@ -1,21 +1,22 @@
-import type {
-  ICreatePost,
-  IPostRepository,
-} from '@domain/repositories/post-repository.ts'
+import { Post } from '@domain/entities/post.ts'
+import type { IPostRepository } from '@domain/repositories/post-repository.ts'
 import type { IUseCase } from '../interfaces/use-case.ts'
 
-interface IInput {
-  title: string
-  content: string
-}
+interface ICreatePostInputDTO extends Post {}
 
-export class CreatePostUseCase implements IUseCase<IInput, ICreatePost> {
+interface ICreatePostOutputDTO extends Post {}
+
+export class CreatePostUseCase
+  implements IUseCase<ICreatePostInputDTO, ICreatePostOutputDTO>
+{
   constructor(private readonly postRepository: IPostRepository) {}
 
-  async execute({ title, content }: IInput) {
-    return await this.postRepository.create({
+  async execute({ title, content }: ICreatePostInputDTO) {
+    const post = new Post({
       title,
       content,
     })
+
+    return await this.postRepository.create(post)
   }
 }
