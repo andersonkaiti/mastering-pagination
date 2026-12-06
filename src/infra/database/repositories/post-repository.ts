@@ -1,3 +1,4 @@
+import type { IPaginationParams } from '@domain/common/pagination.ts'
 import type { Post } from '@domain/entities/post.ts'
 import type { IPostRepository } from '@domain/repositories/post-repository.ts'
 import type { Pool } from 'pg'
@@ -5,9 +6,17 @@ import type { Pool } from 'pg'
 export class PostRepository implements IPostRepository {
   constructor(private readonly database: Pool) {}
 
-  async getAll(): Promise<Post[]> {
-    const { rows: posts } =
-      await this.database.query<Post>(`SELECT * FROM posts`)
+  async getAll({ page, perPage: limit }: IPaginationParams): Promise<Post[]> {
+    const offset = (page - 1) * limit
+
+    const { rows: posts } = await this.database.query<Post>(
+      `
+        SELECT * FROM posts
+        OFFSET $1
+        LIMIT $2
+      `,
+      [offset, limit],
+    )
 
     return posts
   }
