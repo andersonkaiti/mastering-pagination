@@ -35,4 +35,12 @@ export class PostRepository implements IPostRepository {
 
     return post
   }
+
+  async count(): Promise<number> {
+    const {
+      rows: [total],
+    } = await this.database.query('SELECT COUNT(id) FROM posts')
+
+    return Number(total.count)
+  }
 }
