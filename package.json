@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env .",
     "prepare": "husky",
-    "format": "biome check --write"
+    "format": "biome check --write",
+    "db:seed": "tsx --env-file=.env src/infra/database/seed.ts"
   },
   "devEngines": {
     "packageManager": {
