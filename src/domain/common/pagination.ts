@@ -1,12 +1,12 @@
 export interface IPaginationParams {
-  cursor: number
+  cursor: string
   perPage: number
 }
 
 export interface IPaginationResponse<T> {
   total: number
   totalPages: number
-  nextCursor: number
+  nextCursor: string
   limit: number
   data: T[]
 }

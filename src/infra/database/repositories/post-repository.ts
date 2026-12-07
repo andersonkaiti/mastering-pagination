@@ -6,10 +6,7 @@ import type { Pool } from 'pg'
 export class PostRepository implements IPostRepository {
   constructor(private readonly database: Pool) {}
 
-  async getAll({
-    cursor = 0,
-    perPage: limit,
-  }: IPaginationParams): Promise<Post[]> {
+  async getAll({ cursor, perPage: limit }: IPaginationParams): Promise<Post[]> {
     const { rows: posts } = await this.database.query<Post>(
       `
         SELECT
@@ -18,7 +15,7 @@ export class PostRepository implements IPostRepository {
           content,
           published_at "publishedAt"
         FROM posts
-        WHERE id > $1
+        WHERE ($1::uuid IS NULL OR id > $1)
         ORDER BY id ASC
         LIMIT $2
       `,
@@ -28,16 +25,20 @@ export class PostRepository implements IPostRepository {
     return posts
   }
 
-  async create({ title, content }: Post): Promise<Post> {
+  async create({ id, title, content }: Post): Promise<Post> {
     const {
       rows: [post],
     } = await this.database.query<Post>(
       `
-        INSERT INTO posts (title, content)
-        VALUES ($1, $2)
-        RETURNING *
+        INSERT INTO posts (id, title, content)
+        VALUES ($1, $2, $3)
+        RETURNING
+          id,
+          title,
+          content,
+          published_at "publishedAt"
       `,
-      [title, content],
+      [id, title, content],
     )
 
     return post

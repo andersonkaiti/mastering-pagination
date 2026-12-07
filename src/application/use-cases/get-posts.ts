@@ -25,7 +25,7 @@ export class GetPostsUseCase
     ])
 
     const totalPages = Math.ceil(total / perPage)
-    const nextCursor = Number(posts.at(-1)?.id)
+    const nextCursor = String(posts.at(-1)?.id)
 
     return {
       total,
