@@ -6,16 +6,23 @@ import type { Pool } from 'pg'
 export class PostRepository implements IPostRepository {
   constructor(private readonly database: Pool) {}
 
-  async getAll({ page, perPage: limit }: IPaginationParams): Promise<Post[]> {
-    const offset = (page - 1) * limit
-
+  async getAll({
+    cursor = 0,
+    perPage: limit,
+  }: IPaginationParams): Promise<Post[]> {
     const { rows: posts } = await this.database.query<Post>(
       `
-        SELECT * FROM posts
-        OFFSET $1
+        SELECT
+          id,
+          title,
+          content,
+          published_at "publishedAt"
+        FROM posts
+        WHERE id > $1
+        ORDER BY id ASC
         LIMIT $2
       `,
-      [offset, limit],
+      [cursor, limit],
     )
 
     return posts

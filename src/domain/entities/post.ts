@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto'
-
 interface IPostParams {
   title: string
   content: string
@@ -8,7 +6,7 @@ interface IPostParams {
 export class Post {
   declare public title: string
   declare public content: string
-  public id: string = randomUUID()
+  declare public id: number
   public publishedAt: Date = new Date()
 
   constructor(params: IPostParams) {

@@ -5,10 +5,10 @@ import { z } from 'zod'
 import { routeAdapter } from '../adapters/route-adapter.ts'
 
 const postSchema = z.object({
-  id: z.uuid(),
+  id: z.number(),
   title: z.string(),
   content: z.string(),
-  published_at: z.date(),
+  publishedAt: z.date(),
 })
 
 export function getPostsRoute(app: FastifyInstance) {
@@ -17,14 +17,14 @@ export function getPostsRoute(app: FastifyInstance) {
     method: 'GET',
     schema: {
       querystring: z.object({
-        page: z.coerce.number().min(1),
+        cursor: z.coerce.number().min(1).optional(),
         perPage: z.coerce.number().min(1).max(50).default(10),
       }),
       response: {
         200: z.object({
           total: z.number(),
           totalPages: z.number(),
-          currentPage: z.number(),
+          nextCursor: z.number(),
           limit: z.number(),
           data: z.array(postSchema),
         }),

@@ -3,10 +3,8 @@ CREATE DATABASE mastering_pagination;
 
 \c mastering_pagination
 
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 CREATE TABLE IF NOT EXISTS posts (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id SERIAL PRIMARY KEY,
   title VARCHAR(255),
   content TEXT,
   published_at TIMESTAMPTZ DEFAULT NOW()

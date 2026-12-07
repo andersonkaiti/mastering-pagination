@@ -15,21 +15,22 @@ export class GetPostsUseCase
 {
   constructor(private readonly postRepository: IPostRepository) {}
 
-  async execute({ page, perPage }: IGetPostsInputDTO) {
+  async execute({ cursor, perPage }: IGetPostsInputDTO) {
     const [total, posts] = await Promise.all([
       this.postRepository.count(),
       this.postRepository.getAll({
-        page,
+        cursor,
         perPage,
       }),
     ])
 
     const totalPages = Math.ceil(total / perPage)
+    const nextCursor = Number(posts.at(-1)?.id)
 
     return {
       total,
       totalPages,
-      currentPage: page,
+      nextCursor,
       limit: perPage,
       data: posts,
     }
