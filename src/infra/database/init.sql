@@ -9,3 +9,10 @@ CREATE TABLE IF NOT EXISTS posts (
   content TEXT,
   published_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS system_summary (
+  entity VARCHAR(100) PRIMARY KEY,
+  total_count INTEGER DEFAULT 0
+);
+
+INSERT INTO system_summary VALUES ('posts');
