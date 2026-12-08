@@ -8,6 +8,7 @@ import {
 } from 'fastify-type-provider-zod'
 import { errorHandler } from './error-handler.ts'
 import { createPostRoute } from './routes/create-post.ts'
+import { deletePostRoute } from './routes/delete-post.ts'
 import { getPostsRoute } from './routes/get-posts.ts'
 
 export const app = Fastify()
@@ -34,5 +35,6 @@ app.register(fastifyApiReference, {
 
 app.register(getPostsRoute)
 app.register(createPostRoute)
+app.register(deletePostRoute)
 
 app.setErrorHandler(errorHandler)

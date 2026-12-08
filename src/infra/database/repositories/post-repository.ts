@@ -25,6 +25,25 @@ export class PostRepository implements IPostRepository {
     return posts
   }
 
+  async getById(id: Post['id']): Promise<Post> {
+    const {
+      rows: [post],
+    } = await this.database.query<Post>(
+      `
+        SELECT
+          id,
+          title,
+          content,
+          published_at "publishedAt"
+        FROM posts
+        WHERE id = $1
+      `,
+      [id],
+    )
+
+    return post
+  }
+
   async create({ id, title, content }: Post): Promise<Post> {
     const {
       rows: [post],
@@ -39,6 +58,25 @@ export class PostRepository implements IPostRepository {
           published_at "publishedAt"
       `,
       [id, title, content],
+    )
+
+    return post
+  }
+
+  async deleteById(id: Post['id']): Promise<Post> {
+    const {
+      rows: [post],
+    } = await this.database.query<Post>(
+      `
+        DELETE FROM posts
+        WHERE id = $1
+        RETURNING
+          id,
+          title,
+          content,
+          published_at "publishedAt"
+      `,
+      [id],
     )
 
     return post
