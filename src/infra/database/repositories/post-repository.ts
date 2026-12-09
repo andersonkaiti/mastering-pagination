@@ -1,10 +1,10 @@
 import type { IPaginationParams } from '@domain/common/pagination.ts'
 import type { Post } from '@domain/entities/post.ts'
 import type { IPostRepository } from '@domain/repositories/post-repository.ts'
-import type { Pool } from 'pg'
+import type { Database } from '../index.ts'
 
 export class PostRepository implements IPostRepository {
-  constructor(private readonly database: Pool) {}
+  constructor(private readonly database: Database) {}
 
   async getAll({ cursor, perPage: limit }: IPaginationParams): Promise<Post[]> {
     const { rows: posts } = await this.database.query<Post>(
@@ -45,20 +45,32 @@ export class PostRepository implements IPostRepository {
   }
 
   async create({ id, title, content }: Post): Promise<Post> {
-    const {
-      rows: [post],
-    } = await this.database.query<Post>(
-      `
-        INSERT INTO posts (id, title, content)
-        VALUES ($1, $2, $3)
-        RETURNING
-          id,
-          title,
-          content,
-          published_at "publishedAt"
-      `,
-      [id, title, content],
-    )
+    const post = await this.database.transaction(async (tx) => {
+      const {
+        rows: [post],
+      } = await tx.query<Post>(
+        `
+          INSERT INTO posts (id, title, content)
+          VALUES ($1, $2, $3)
+          RETURNING
+            id,
+            title,
+            content,
+            published_at "publishedAt"
+        `,
+        [id, title, content],
+      )
+
+      await tx.query(
+        `
+          UPDATE system_summary
+          SET total_count = total_count + 1
+          WHERE entity = 'posts'
+        `,
+      )
+
+      return post
+    })
 
     return post
   }
@@ -78,6 +90,16 @@ export class PostRepository implements IPostRepository {
       `,
       [id],
     )
+
+    if (post) {
+      await this.database.query(
+        `
+          UPDATE system_summary
+          SET total_count = total_count - 1
+          WHERE entity = 'posts'
+        `,
+      )
+    }
 
     return post
   }

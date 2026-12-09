@@ -1,5 +1,5 @@
 import { env } from '@shared/config/env.ts'
-import { Pool } from 'pg'
+import { Pool, type PoolClient, type QueryResultRow } from 'pg'
 
 export class Database {
   private pool?: Pool
@@ -13,6 +13,30 @@ export class Database {
 
     return this.pool
   }
+
+  public query<T extends QueryResultRow>(text: string, values?: unknown[]) {
+    return this.instance.query<T>(text, values)
+  }
+
+  public async transaction<T>(
+    callback: (tx: PoolClient) => Promise<T>,
+  ): Promise<T> {
+    const client = await this.instance.connect()
+
+    try {
+      await client.query('BEGIN')
+
+      const result = await callback(client)
+
+      await client.query('COMMIT')
+
+      return result
+    } catch (error) {
+      await client.query('ROLLBACK')
+
+      throw error
+    }
+  }
 }
 
-export const db = new Database().instance
+export const db = new Database()

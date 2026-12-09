@@ -35,4 +35,4 @@ await Promise.all([
   ),
 ])
 
-await db.end()
+await db.instance.end()
