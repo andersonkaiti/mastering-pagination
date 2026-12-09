@@ -6,7 +6,7 @@ export interface IPaginationParams {
 export interface IPaginationResponse<T> {
   total: number
   totalPages: number
-  nextCursor: string
+  nextCursor: string | null
   limit: number
   data: T[]
 }

@@ -24,7 +24,7 @@ export function getPostsRoute(app: FastifyInstance) {
         200: z.object({
           total: z.number(),
           totalPages: z.number(),
-          nextCursor: z.uuidv7(),
+          nextCursor: z.uuidv7().nullable(),
           limit: z.number(),
           data: z.array(postSchema),
         }),
