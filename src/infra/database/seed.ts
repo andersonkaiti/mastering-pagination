@@ -1,28 +1,35 @@
 import { randomUUIDv7 } from 'node:crypto'
-import { db } from './index.ts'
+import { faker } from '@faker-js/faker'
+import { db } from '@infra/database/index.ts'
 
-const TOTAL = 1_000_000
+const TOTAL_SIZE = 100_000
+const BATCH_SIZE = 1_000
 
-const ids = Array.from({ length: TOTAL }, () => randomUUIDv7())
-const titles = ids.map((_, index) => `Post ${index + 1}`)
-const contents = ids.map((_, index) => `Conteúdo do post ${index + 1}`)
-
-await db.query(`DELETE FROM posts`)
+console.log('🧹 Cleaning table')
+await db.query(`TRUNCATE posts`)
 await db.query(
   `
     UPDATE system_summary
-    SET total_count = $1
+    SET total_count = 0
     WHERE entity = 'posts'
   `,
-  [0],
 )
 
-await db.query(
-  `
-    INSERT INTO posts (id, title, content)
-    SELECT * FROM unnest($1::uuid[], $2::text[], $3::text[])
-  `,
-  [ids, titles, contents],
-)
+for (let i = 1; i <= TOTAL_SIZE / BATCH_SIZE; i++) {
+  const ids = Array.from({ length: BATCH_SIZE }, () => randomUUIDv7())
+  const titles = ids.map((_) => faker.book.title())
+  const contents = ids.map((_) => faker.lorem.text())
 
+  process.stdout.write(`\r📦 ${i * BATCH_SIZE}/${TOTAL_SIZE}`)
+
+  await db.query(
+    `
+      INSERT INTO posts (id, title, content)
+      SELECT * FROM unnest($1::uuid[], $2::text[], $3::text[])
+    `,
+    [ids, titles, contents],
+  )
+}
+
+console.log('\n✅ Seed executed!')
 await db.instance.end()
