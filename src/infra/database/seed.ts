@@ -17,22 +17,12 @@ await db.query(
   [0],
 )
 
-await Promise.all([
-  db.query(
-    `
-      INSERT INTO posts (id, title, content)
-      SELECT * FROM unnest($1::uuid[], $2::text[], $3::text[])
-    `,
-    [ids, titles, contents],
-  ),
-  db.query(
-    `
-      UPDATE system_summary
-      SET total_count = $1
-      WHERE entity = 'posts'
-    `,
-    [TOTAL],
-  ),
-])
+await db.query(
+  `
+    INSERT INTO posts (id, title, content)
+    SELECT * FROM unnest($1::uuid[], $2::text[], $3::text[])
+  `,
+  [ids, titles, contents],
+)
 
 await db.instance.end()

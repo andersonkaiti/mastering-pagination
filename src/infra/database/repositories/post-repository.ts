@@ -45,32 +45,20 @@ export class PostRepository implements IPostRepository {
   }
 
   async create({ id, title, content }: Post): Promise<Post> {
-    const post = await this.database.transaction(async (tx) => {
-      const {
-        rows: [post],
-      } = await tx.query<Post>(
-        `
-          INSERT INTO posts (id, title, content)
-          VALUES ($1, $2, $3)
-          RETURNING
-            id,
-            title,
-            content,
-            published_at "publishedAt"
-        `,
-        [id, title, content],
-      )
-
-      await tx.query(
-        `
-          UPDATE system_summary
-          SET total_count = total_count + 1
-          WHERE entity = 'posts'
-        `,
-      )
-
-      return post
-    })
+    const {
+      rows: [post],
+    } = await this.database.query<Post>(
+      `
+        INSERT INTO posts (id, title, content)
+        VALUES ($1, $2, $3)
+        RETURNING
+          id,
+          title,
+          content,
+          published_at "publishedAt"
+      `,
+      [id, title, content],
+    )
 
     return post
   }
@@ -90,16 +78,6 @@ export class PostRepository implements IPostRepository {
       `,
       [id],
     )
-
-    if (post) {
-      await this.database.query(
-        `
-          UPDATE system_summary
-          SET total_count = total_count - 1
-          WHERE entity = 'posts'
-        `,
-      )
-    }
 
     return post
   }
